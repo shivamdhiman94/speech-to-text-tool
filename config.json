@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "name": "Speech-to-Text Transcription Tool",
+    "version": "1.0.0",
+    "description": "Converting audio recordings to text",
+    "author": "Developer",
+    "created_date": "2025-07-26"
+  },
+  "default_settings": {
+    "recognition_engine": "google",
+    "microphone_timeout": 5,
+    "phrase_time_limit": 10,
+    "audio_format": "wav",
+    "sample_rate": 44100,
+    "channels": 1
+  },
+  "supported_formats": [
+    ".wav",
+    ".flac",
+    ".aiff"
+  ],
+  "recognition_engines": {
+    "google": {
+      "name": "Google Speech Recognition",
+      "online": true,
+      "accuracy": "high",
+      "description": "Google's cloud-based speech recognition (requires internet)"
+    },
+    "sphinx": {
+      "name": "CMU Sphinx",
+      "online": false,
+      "accuracy": "medium",
+      "description": "Offline speech recognition using CMU Sphinx"
+    }
+  },
+  "gui_settings": {
+    "window_width": 800,
+    "window_height": 600,
+    "theme": "default",
+    "font_size": 10
+  },
+  "file_settings": {
+    "max_file_size_mb": 100,
+    "temp_file_prefix": "temp_recording_",
+    "output_directory": "transcriptions",
+    "log_directory": "transcription_logs"
+  }
+}
