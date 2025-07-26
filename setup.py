@@ -9,12 +9,12 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 setup(
     name="speech-to-text-transcription-tool",
     version="1.0.0",
-    author="Developer",
-    author_email="your.email@example.com",
+    author="Shivam Deep",
+    author_email="shivam.deep@example.com",
     description="A powerful Speech-to-Text transcription tool with GUI and CLI interfaces",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/yourusername/speech-to-text-tool",
+    url="https://github.com/shivam-24-deep/speech-to-text-tool",
     packages=find_packages(),
     classifiers=[
         "Development Status :: 4 - Beta",

@@ -6,7 +6,7 @@ Thank you for your interest in contributing to this project! We welcome contribu
 
 ### Reporting Bugs
 
-1. Check if the bug has already been reported in [Issues](https://github.com/yourusername/speech-to-text-tool/issues)
+1. Check if the bug has already been reported in [Issues](https://github.com/shivam-24-deep/speech-to-text-tool/issues)
 2. If not, create a new issue with:
    - Clear description of the bug
    - Steps to reproduce
@@ -26,7 +26,7 @@ Thank you for your interest in contributing to this project! We welcome contribu
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/yourusername/speech-to-text-tool.git
+   git clone https://github.com/shivam-24-deep/speech-to-text-tool.git
    cd speech-to-text-tool
    ```
 

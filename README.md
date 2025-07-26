@@ -23,7 +23,7 @@ A powerful and user-friendly Python application that converts audio recordings i
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/speech-to-text-tool.git
+git clone https://github.com/shivam-24-deep/speech-to-text-tool.git
 cd speech-to-text-tool
 ```
 
@@ -177,7 +177,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 If you encounter any issues or have questions:
-1. Check the [Issues](https://github.com/yourusername/speech-to-text-tool/issues) page
+1. Check the [Issues](https://github.com/shivam-24-deep/speech-to-text-tool/issues) page
 2. Run `python demo.py` to test your installation
 3. Create a new issue with detailed information
 
