@@ -9,6 +9,61 @@ import os
 from speech_to_text import SpeechToTextConverter
 import argparse
 from datetime import datetime
+from pydub import AudioSegment
+import tempfile
+
+# Supported audio file extensions
+audio_extensions = ['.wav', '.flac', '.aiff', '.mp3', '.m4a', '.ogg', '.wma', '.aac']
+
+def get_file_size(file_path):
+    """Get human-readable file size."""
+    try:
+        size = os.path.getsize(file_path)
+        for unit in ['B', 'KB', 'MB', 'GB']:
+            if size < 1024:
+                return f"{size:.1f} {unit}"
+            size /= 1024
+        return f"{size:.1f} TB"
+    except:
+        return "Unknown"
+
+def convert_audio_to_wav(input_file):
+    """
+    Convert various audio formats to WAV for speech recognition.
+    
+    Args:
+        input_file (str): Path to the input audio file
+        
+    Returns:
+        str: Path to the converted WAV file
+    """
+    try:
+        # Check if file is already WAV
+        if input_file.lower().endswith('.wav'):
+            return input_file
+        
+        print(f"Converting {os.path.basename(input_file)} to WAV format...")
+        
+        # Load audio file with pydub
+        audio = AudioSegment.from_file(input_file)
+        
+        # Convert to WAV with standard settings
+        audio = audio.set_frame_rate(16000).set_channels(1)
+        
+        # Create temporary WAV file
+        temp_dir = tempfile.gettempdir()
+        base_name = os.path.splitext(os.path.basename(input_file))[0]
+        temp_wav = os.path.join(temp_dir, f"{base_name}_converted.wav")
+        
+        # Export as WAV
+        audio.export(temp_wav, format="wav")
+        
+        print(f"✓ Converted to: {temp_wav}")
+        return temp_wav
+        
+    except Exception as e:
+        print(f"Error converting audio: {e}")
+        return None
 
 def transcribe_file(file_path, engine='google', output_file=None):
     """
@@ -34,13 +89,26 @@ def transcribe_file(file_path, engine='google', output_file=None):
     print("=" * 50)
     
     try:
+        # Convert audio to WAV if needed
+        wav_file = convert_audio_to_wav(file_path)
+        if not wav_file:
+            return False
+        
         # Initialize converter (without microphone calibration for file mode)
         print("Initializing speech recognition...")
         converter = SpeechToTextConverter(engine)
         
         # Transcribe the file
         print("Transcribing audio file...")
-        success, result = converter.transcribe_audio_file(file_path)
+        success, result = converter.transcribe_audio_file(wav_file)
+        
+        # Clean up temporary file if it was created
+        if wav_file != file_path and os.path.exists(wav_file):
+            try:
+                os.remove(wav_file)
+                print("✓ Cleaned up temporary file")
+            except:
+                pass
         
         if success:
             print("\nTranscription Result:")
@@ -89,6 +157,8 @@ def save_transcription(text, output_file, original_file):
             f.write("=" * 50 + "\n\n")
             f.write(f"Original File: {original_file}\n")
             f.write(f"Transcription Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+            f.write(f"File Size: {get_file_size(original_file)}\n")
+            f.write(f"Format: {os.path.splitext(original_file)[1].upper()}\n")
             f.write("=" * 50 + "\n\n")
             f.write("Transcription:\n")
             f.write(text)
@@ -113,9 +183,6 @@ def batch_transcribe(directory_path, engine='google', output_dir=None):
     if not os.path.exists(directory_path):
         print(f"Error: Directory '{directory_path}' not found.")
         return
-    
-    # Supported audio extensions
-    audio_extensions = ['.wav', '.flac', '.aiff']
     
     # Find all audio files
     audio_files = []

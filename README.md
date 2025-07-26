@@ -10,6 +10,8 @@ A powerful and user-friendly Python application that converts audio recordings i
 
 - **🎯 Real-time Speech Recognition** - Convert live audio input to text instantly
 - **📁 Audio File Transcription** - Process pre-recorded audio files in multiple formats
+- **🔄 Format Conversion** - Automatic conversion from MP3, M4A, OGG, WMA, AAC to WAV
+- **📤 Multiple Export Options** - Save as TXT, RTF, JSON, or CSV with metadata
 - **🖥️ GUI Application** - User-friendly graphical interface for easy operation
 - **⌨️ Command Line Interface** - Powerful CLI for automation and scripting
 - **🔄 Batch Processing** - Transcribe multiple files simultaneously
@@ -19,7 +21,29 @@ A powerful and user-friendly Python application that converts audio recordings i
 
 ## 🚀 Quick Start
 
-### Installation
+### Audio Format Support
+
+The tool supports the following audio formats:
+- **WAV** (Windows Audio)
+- **FLAC** (Free Lossless Audio Codec)
+- **AIFF** (Audio Interchange File Format)
+- **MP3** (MPEG-1 Audio Layer III)
+- **M4A** (MPEG-4 Audio)
+- **OGG** (Ogg Vorbis)
+- **WMA** (Windows Media Audio)
+- **AAC** (Advanced Audio Coding)
+
+All formats are automatically converted to WAV for processing.
+
+## Export Options
+
+You can save your transcriptions in multiple formats:
+- **TXT** - Plain text
+- **RTF** - Rich Text Format with formatting
+- **JSON** - Structured data with metadata
+- **CSV** - Comma-separated values for spreadsheet use
+
+## Installation
 
 1. Clone the repository:
 ```bash
@@ -27,12 +51,29 @@ git clone https://github.com/shivam-24-deep/speech-to-text-tool.git
 cd speech-to-text-tool
 ```
 
-2. Install dependencies:
+2. Install Python dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Run the application:
+3. Install FFmpeg (required for audio format conversion):
+
+**Windows:**
+- Download FFmpeg from https://ffmpeg.org/download.html
+- Add FFmpeg to your system PATH
+
+**macOS:**
+```bash
+brew install ffmpeg
+```
+
+**Ubuntu/Debian:**
+```bash
+sudo apt update
+sudo apt install ffmpeg
+```
+
+4. Run the application:
 ```bash
 # GUI Application (Recommended)
 python speech_to_text_gui.py

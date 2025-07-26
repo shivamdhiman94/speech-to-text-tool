@@ -16,8 +16,19 @@
   },
   "supported_formats": [
     ".wav",
-    ".flac",
-    ".aiff"
+    ".flac", 
+    ".aiff",
+    ".mp3",
+    ".m4a",
+    ".ogg",
+    ".wma",
+    ".aac"
+  ],
+  "export_formats": [
+    "txt",
+    "rtf", 
+    "json",
+    "csv"
   ],
   "recognition_engines": {
     "google": {

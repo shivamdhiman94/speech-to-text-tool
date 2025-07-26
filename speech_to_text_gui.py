@@ -10,6 +10,9 @@ import threading
 from speech_to_text import SpeechToTextConverter
 import os
 from datetime import datetime
+from pydub import AudioSegment
+import tempfile
+import json
 
 class SpeechToTextGUI:
     """
@@ -82,7 +85,10 @@ class SpeechToTextGUI:
         self.clear_button.pack(side=tk.LEFT, padx=(0, 10))
         
         self.save_button = ttk.Button(control_frame, text="Save", command=self.save_transcription)
-        self.save_button.pack(side=tk.LEFT)
+        self.save_button.pack(side=tk.LEFT, padx=(0, 10))
+        
+        self.export_button = ttk.Button(control_frame, text="Export Options", command=self.show_export_menu)
+        self.export_button.pack(side=tk.LEFT)
         
         # Text area for transcriptions
         text_frame = ttk.LabelFrame(main_frame, text="Transcription Results", padding="5")
@@ -241,15 +247,42 @@ class SpeechToTextGUI:
         
         threading.Thread(target=record_thread, daemon=True).start()
     
+    def convert_audio_to_wav(self, input_file):
+        """Convert various audio formats to WAV for speech recognition."""
+        try:
+            if input_file.lower().endswith('.wav'):
+                return input_file
+            
+            self.update_status("Converting audio to WAV format...", "blue")
+            
+            audio = AudioSegment.from_file(input_file)
+            audio = audio.set_frame_rate(16000).set_channels(1)
+            
+            temp_dir = tempfile.gettempdir()
+            base_name = os.path.splitext(os.path.basename(input_file))[0]
+            temp_wav = os.path.join(temp_dir, f"{base_name}_converted.wav")
+            
+            audio.export(temp_wav, format="wav")
+            return temp_wav
+            
+        except Exception as e:
+            self.update_status(f"Audio conversion error: {str(e)}", "red")
+            return None
+
     def transcribe_file(self):
         """Transcribe an audio file."""
         file_path = filedialog.askopenfilename(
             title="Select Audio File",
             filetypes=[
-                ("Audio Files", "*.wav *.flac *.aiff"),
+                ("All Supported Audio", "*.wav *.flac *.aiff *.mp3 *.m4a *.ogg *.wma *.aac"),
                 ("WAV Files", "*.wav"),
                 ("FLAC Files", "*.flac"),
                 ("AIFF Files", "*.aiff"),
+                ("MP3 Files", "*.mp3"),
+                ("M4A Files", "*.m4a"),
+                ("OGG Files", "*.ogg"),
+                ("WMA Files", "*.wma"),
+                ("AAC Files", "*.aac"),
                 ("All Files", "*.*")
             ]
         )
@@ -259,10 +292,23 @@ class SpeechToTextGUI:
         
         def transcribe_thread():
             try:
-                self.update_status("Transcribing audio file...", "blue")
+                self.update_status("Processing audio file...", "blue")
                 self.show_progress()
                 
-                success, result = self.converter.transcribe_audio_file(file_path)
+                # Convert audio to WAV if needed
+                wav_file = self.convert_audio_to_wav(file_path)
+                if not wav_file:
+                    self.hide_progress()
+                    return
+                
+                success, result = self.converter.transcribe_audio_file(wav_file)
+                
+                # Clean up temporary file if it was created
+                if wav_file != file_path and os.path.exists(wav_file):
+                    try:
+                        os.remove(wav_file)
+                    except:
+                        pass
                 
                 self.hide_progress()
                 
@@ -289,6 +335,158 @@ class SpeechToTextGUI:
         self.transcription_history.clear()
         self.update_status("Text cleared", "blue")
     
+    def show_export_menu(self):
+        """Show export options menu."""
+        if not self.text_area.get(1.0, tk.END).strip():
+            messagebox.showwarning("Warning", "No transcription to export")
+            return
+        
+        export_window = tk.Toplevel(self.root)
+        export_window.title("Export Options")
+        export_window.geometry("400x300")
+        export_window.transient(self.root)
+        export_window.grab_set()
+        
+        # Export format selection
+        format_frame = ttk.LabelFrame(export_window, text="Export Format", padding="10")
+        format_frame.pack(fill="x", padx=10, pady=5)
+        
+        format_var = tk.StringVar(value="txt")
+        
+        ttk.Radiobutton(format_frame, text="Plain Text (.txt)", 
+                       variable=format_var, value="txt").pack(anchor="w")
+        ttk.Radiobutton(format_frame, text="Rich Text (.rtf)", 
+                       variable=format_var, value="rtf").pack(anchor="w")
+        ttk.Radiobutton(format_frame, text="JSON (.json)", 
+                       variable=format_var, value="json").pack(anchor="w")
+        ttk.Radiobutton(format_frame, text="CSV (.csv)", 
+                       variable=format_var, value="csv").pack(anchor="w")
+        
+        # Export options
+        options_frame = ttk.LabelFrame(export_window, text="Export Options", padding="10")
+        options_frame.pack(fill="x", padx=10, pady=5)
+        
+        include_timestamp = tk.BooleanVar(value=True)
+        include_metadata = tk.BooleanVar(value=True)
+        
+        ttk.Checkbutton(options_frame, text="Include timestamps", 
+                       variable=include_timestamp).pack(anchor="w")
+        ttk.Checkbutton(options_frame, text="Include metadata", 
+                       variable=include_metadata).pack(anchor="w")
+        
+        # Buttons
+        button_frame = ttk.Frame(export_window)
+        button_frame.pack(fill="x", padx=10, pady=10)
+        
+        def export_file():
+            self.export_transcription(format_var.get(), include_timestamp.get(), include_metadata.get())
+            export_window.destroy()
+        
+        ttk.Button(button_frame, text="Export", command=export_file).pack(side="right", padx=5)
+        ttk.Button(button_frame, text="Cancel", command=export_window.destroy).pack(side="right")
+
+    def export_transcription(self, format_type, include_timestamp, include_metadata):
+        """Export transcription in different formats."""
+        extensions = {
+            "txt": ".txt",
+            "rtf": ".rtf", 
+            "json": ".json",
+            "csv": ".csv"
+        }
+        
+        file_types = {
+            "txt": [("Text Files", "*.txt")],
+            "rtf": [("Rich Text Files", "*.rtf")],
+            "json": [("JSON Files", "*.json")],
+            "csv": [("CSV Files", "*.csv")]
+        }
+        
+        file_path = filedialog.asksaveasfilename(
+            title=f"Export as {format_type.upper()}",
+            defaultextension=extensions[format_type],
+            filetypes=file_types[format_type] + [("All Files", "*.*")]
+        )
+        
+        if file_path:
+            try:
+                content = self.text_area.get(1.0, tk.END).strip()
+                
+                if format_type == "txt":
+                    self.export_as_text(file_path, content, include_timestamp, include_metadata)
+                elif format_type == "rtf":
+                    self.export_as_rtf(file_path, content, include_timestamp, include_metadata)
+                elif format_type == "json":
+                    self.export_as_json(file_path, content, include_timestamp, include_metadata)
+                elif format_type == "csv":
+                    self.export_as_csv(file_path, content, include_timestamp, include_metadata)
+                
+                self.update_status(f"Exported to {file_path}", "green")
+                messagebox.showinfo("Success", f"Successfully exported to:\n{file_path}")
+                
+            except Exception as e:
+                self.update_status(f"Export error: {str(e)}", "red")
+                messagebox.showerror("Error", f"Failed to export file:\n{str(e)}")
+
+    def export_as_text(self, file_path, content, include_timestamp, include_metadata):
+        """Export as plain text."""
+        with open(file_path, 'w', encoding='utf-8') as f:
+            if include_metadata:
+                f.write("Speech-to-Text Transcription Results\n")
+                f.write("=" * 50 + "\n")
+                if include_timestamp:
+                    f.write(f"Export Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+                f.write(f"Total Words: {len(content.split())}\n")
+                f.write(f"Total Characters: {len(content)}\n")
+                f.write("=" * 50 + "\n\n")
+            f.write(content)
+
+    def export_as_rtf(self, file_path, content, include_timestamp, include_metadata):
+        """Export as Rich Text Format."""
+        with open(file_path, 'w', encoding='utf-8') as f:
+            f.write(r"{\rtf1\ansi\deff0 {\fonttbl {\f0 Times New Roman;}}") 
+            if include_metadata:
+                f.write(r"\f0\fs24 \b Speech-to-Text Transcription Results\b0\par")
+                if include_timestamp:
+                    f.write(f"\\par Export Date: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\\par")
+                f.write(f"\\par Total Words: {len(content.split())}\\par")
+                f.write("\\par\\par")
+            f.write(content.replace('\n', '\\par '))
+            f.write("}")
+
+    def export_as_json(self, file_path, content, include_timestamp, include_metadata):
+        """Export as JSON."""
+        data = {"transcription": content}
+        if include_metadata:
+            data["metadata"] = {
+                "word_count": len(content.split()),
+                "character_count": len(content),
+                "line_count": len(content.split('\n'))
+            }
+            if include_timestamp:
+                data["metadata"]["export_date"] = datetime.now().isoformat()
+        
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+
+    def export_as_csv(self, file_path, content, include_timestamp, include_metadata):
+        """Export as CSV."""
+        import csv
+        with open(file_path, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            if include_metadata:
+                writer.writerow(['Field', 'Value'])
+                if include_timestamp:
+                    writer.writerow(['Export Date', datetime.now().strftime('%Y-%m-%d %H:%M:%S')])
+                writer.writerow(['Word Count', len(content.split())])
+                writer.writerow(['Character Count', len(content)])
+                writer.writerow([''])
+                writer.writerow(['Transcription'])
+            
+            # Split content into lines and write each as a row
+            for line in content.split('\n'):
+                if line.strip():
+                    writer.writerow([line.strip()])
+
     def save_transcription(self):
         """Save transcriptions to a file."""
         if not self.text_area.get(1.0, tk.END).strip():
