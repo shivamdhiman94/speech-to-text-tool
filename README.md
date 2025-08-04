@@ -125,13 +125,12 @@ speech-to-text-tool/
 ├── speech_to_text.py           # Core speech recognition engine
 ├── speech_to_text_gui.py       # GUI application
 ├── audio_file_transcriber.py   # File processing tool
-├── utils.py                    # Helper functions
-├── demo.py                     # Testing and demonstration
 ├── run.bat                     # Windows launcher
 ├── requirements.txt            # Python dependencies
 ├── config.json                 # Configuration settings
 ├── speech_to_text_tutorial.ipynb  # Educational notebook
-└── README.md                   # This file
+├── LICENSE                     # MIT License
+└── README.md                   # Project documentation
 ```
 
 ## 🛠️ Configuration
